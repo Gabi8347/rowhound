@@ -1,0 +1,5 @@
+{
+  "name": "@rowhound/driver-postgres",
+  "private": true,
+  "type": "module"
+}

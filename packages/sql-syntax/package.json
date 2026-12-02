@@ -1,0 +1,5 @@
+{
+  "name": "@rowhound/sql-syntax",
+  "private": true,
+  "type": "module"
+}

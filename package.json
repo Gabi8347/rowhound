@@ -1,0 +1,16 @@
+{
+  "name": "rowhound",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "postinstall": "bun scripts/fetch-solo-native.ts",
+    "start": "bun run --cwd packages/app start",
+    "dev": "bun run --cwd packages/app dev"
+  },
+  "overrides": {
+    "@solidjs/signals": "2.0.0-rc.21",
+    "@solo/native": "./vendor/solo-native-0.5.0.tgz"
+  }
+}

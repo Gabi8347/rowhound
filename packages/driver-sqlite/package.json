@@ -1,0 +1,5 @@
+{
+  "name": "@rowhound/driver-sqlite",
+  "private": true,
+  "type": "module"
+}

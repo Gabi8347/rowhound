@@ -1,0 +1,22 @@
+{
+  "name": "@rowhound/app",
+  "private": true,
+  "solo": {
+    "identifier": "org.octacity.rowhound"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "solo dev",
+    "start": "vite build && bun dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@solo/solid": "../../vendor/solo-solid-0.5.0.tgz",
+    "solid-js": "2.0.0-rc.21"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0",
+    "vitest": "^4.0.18"
+  }
+}

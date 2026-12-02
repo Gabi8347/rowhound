@@ -1,0 +1,32 @@
+# Rowhound
+
+A native desktop database client for PostgreSQL, SQLite and Zova, built on
+[Solo](https://github.com/octacity-org/solo) (TypeScript and Solid over GPUI).
+It is in early development; see the
+[v1 roadmap](https://github.com/octacity-org/rowhound/issues/1).
+
+## Build from source
+
+Requirements: Bun 1.4.5.
+
+```sh
+git clone https://github.com/octacity-org/rowhound.git
+cd rowhound
+bun install                         # also downloads Solo's native addon
+bun run start                       # builds the app and opens its window
+```
+
+`bun run dev` runs the app with `solo dev`, which rebuilds it on changes.
+
+Solo is not on npm. Rowhound uses its
+[`v0.5.0` release](https://github.com/octacity-org/solo/releases/tag/v0.5.0):
+the `@solo/solid` and `@solo/native` tarballs are in `vendor/`, and
+`bun install` runs `scripts/fetch-solo-native.ts`, which downloads this
+platform's native addon from the same release, checks its SHA-256 and puts it
+beside the `@solo/native` loader in `node_modules`. It fetches the addon with
+the automation server, which development and tests use; release builds run
+`bun scripts/fetch-solo-native.ts --lean` for the addon without it.
+
+## License
+
+[Apache-2.0](LICENSE)

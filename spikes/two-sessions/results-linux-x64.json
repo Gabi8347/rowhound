@@ -1,0 +1,107 @@
+{
+  "platform": "linux-x64",
+  "bun": "1.4.5",
+  "busy_timeout_ms": 1000,
+  "results": [
+    {
+      "engine": "sqlite",
+      "mode": "delete",
+      "a_releases": "never (holds)",
+      "a_begin": "ok after 0 ms",
+      "b_read": "ok after 0 ms",
+      "b_write": "SQLITE_BUSY after 1003 ms",
+      "a_commit": "ok after 8 ms",
+      "b_write_error": {
+        "name": "SQLiteError",
+        "code": "SQLITE_BUSY",
+        "errno": 5,
+        "message": "database is locked"
+      }
+    },
+    {
+      "engine": "sqlite",
+      "mode": "delete",
+      "a_releases": "after 300 ms",
+      "a_begin": "ok after 0 ms",
+      "b_read": "ok after 0 ms",
+      "b_write": "ok after 348 ms",
+      "a_commit": "ok after 6 ms",
+      "b_write_error": null
+    },
+    {
+      "engine": "sqlite",
+      "mode": "wal",
+      "a_releases": "never (holds)",
+      "a_begin": "ok after 0 ms",
+      "b_read": "ok after 0 ms",
+      "b_write": "SQLITE_BUSY after 1002 ms",
+      "a_commit": "ok after 16 ms",
+      "b_write_error": {
+        "name": "SQLiteError",
+        "code": "SQLITE_BUSY",
+        "errno": 5,
+        "message": "database is locked"
+      }
+    },
+    {
+      "engine": "sqlite",
+      "mode": "wal",
+      "a_releases": "after 300 ms",
+      "a_begin": "ok after 0 ms",
+      "b_read": "ok after 0 ms",
+      "b_write": "ok after 341 ms",
+      "a_commit": "ok after 28 ms",
+      "b_write_error": null
+    },
+    {
+      "engine": "zova",
+      "mode": "delete",
+      "a_releases": "never (holds)",
+      "a_begin": "ok after 0 ms",
+      "b_read": "ok after 0 ms",
+      "b_write": "ZOVA_BUSY after 1003 ms",
+      "a_commit": "ok after 20 ms",
+      "b_write_error": {
+        "name": "ZovaError",
+        "code": "ZOVA_BUSY",
+        "errno": 10,
+        "message": "ZOVA_BUSY: database is locked"
+      }
+    },
+    {
+      "engine": "zova",
+      "mode": "delete",
+      "a_releases": "after 300 ms",
+      "a_begin": "ok after 0 ms",
+      "b_read": "ok after 0 ms",
+      "b_write": "ok after 348 ms",
+      "a_commit": "ok after 20 ms",
+      "b_write_error": null
+    },
+    {
+      "engine": "zova",
+      "mode": "wal",
+      "a_releases": "never (holds)",
+      "a_begin": "ok after 0 ms",
+      "b_read": "ok after 0 ms",
+      "b_write": "ZOVA_BUSY after 1003 ms",
+      "a_commit": "ok after 4 ms",
+      "b_write_error": {
+        "name": "ZovaError",
+        "code": "ZOVA_BUSY",
+        "errno": 10,
+        "message": "ZOVA_BUSY: database is locked"
+      }
+    },
+    {
+      "engine": "zova",
+      "mode": "wal",
+      "a_releases": "after 300 ms",
+      "a_begin": "ok after 0 ms",
+      "b_read": "ok after 0 ms",
+      "b_write": "ok after 345 ms",
+      "a_commit": "ok after 13 ms",
+      "b_write_error": null
+    }
+  ]
+}

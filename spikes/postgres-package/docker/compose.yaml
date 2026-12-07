@@ -28,7 +28,7 @@ services:
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     ports: ["55433:5432"]
   pgbouncer:
-    image: edoburu/pgbouncer:latest
+    image: edoburu/pgbouncer:v1.26.1-p0
     environment:
       DB_HOST: pg-ssl
       DB_USER: bounceruser
@@ -41,6 +41,6 @@ services:
       DEFAULT_POOL_SIZE: "2"
       SERVER_TLS_SSLMODE: disable
     depends_on: [pg-ssl]
-    ports: ["56432:5432"]
+    ports: ["54432:5432"]
 volumes:
   sockets:

@@ -8,7 +8,7 @@
       "expected": "plain connection",
       "outcome": "connected as scramuser, tls=false",
       "as_expected": true,
-      "ms": 30
+      "ms": 17
     },
     {
       "group": "sslmode",
@@ -16,7 +16,7 @@
       "expected": "connects",
       "outcome": "connected as scramuser, tls=true",
       "as_expected": true,
-      "ms": 11
+      "ms": 10
     },
     {
       "group": "sslmode",
@@ -24,7 +24,7 @@
       "expected": "encrypted",
       "outcome": "connected as scramuser, tls=true",
       "as_expected": true,
-      "ms": 8
+      "ms": 7
     },
     {
       "group": "sslmode",
@@ -33,14 +33,6 @@
       "outcome": "connected as scramuser, tls=true",
       "as_expected": true,
       "ms": 7
-    },
-    {
-      "group": "sslmode",
-      "check": "require, TLS server, certificate from an unknown CA",
-      "expected": "encrypted (no certificate check)",
-      "outcome": "connected as scramuser, tls=true",
-      "as_expected": true,
-      "ms": 6
     },
     {
       "group": "sslmode",
@@ -64,7 +56,7 @@
       "expected": "encrypted",
       "outcome": "connected as scramuser, tls=true",
       "as_expected": true,
-      "ms": 8
+      "ms": 6
     },
     {
       "group": "sslmode",
@@ -96,7 +88,7 @@
       "expected": "plain connection",
       "outcome": "connected as scramuser, tls=false",
       "as_expected": true,
-      "ms": 6
+      "ms": 5
     },
     {
       "group": "sslmode",
@@ -136,7 +128,7 @@
       "expected": "encrypted",
       "outcome": "connected as scramuser, tls=true",
       "as_expected": true,
-      "ms": 9
+      "ms": 6
     },
     {
       "group": "certificates",
@@ -144,7 +136,7 @@
       "expected": "connects",
       "outcome": "connected as certuser, tls=true",
       "as_expected": true,
-      "ms": 9
+      "ms": 8
     },
     {
       "group": "certificates",
@@ -168,7 +160,7 @@
       "expected": "connects",
       "outcome": "connected as postgres, tls=false",
       "as_expected": true,
-      "ms": 5
+      "ms": 4
     },
     {
       "group": "unix socket",
@@ -184,7 +176,7 @@
       "expected": "connects",
       "outcome": "connected as scramuser, tls=true",
       "as_expected": true,
-      "ms": 7
+      "ms": 6
     },
     {
       "group": "login",
@@ -192,7 +184,7 @@
       "expected": "connects",
       "outcome": "connected as scramuser, tls=true",
       "as_expected": true,
-      "ms": 6
+      "ms": 7
     },
     {
       "group": "login",
@@ -200,7 +192,7 @@
       "expected": "connects",
       "outcome": "connected as scramuser, tls=false",
       "as_expected": true,
-      "ms": 5
+      "ms": 4
     },
     {
       "group": "login",
@@ -216,7 +208,7 @@
       "expected": "connects",
       "outcome": "connected as md5user, tls=true",
       "as_expected": true,
-      "ms": 8
+      "ms": 6
     },
     {
       "group": "login",
@@ -240,15 +232,15 @@
       "expected": "connects",
       "outcome": "400 parameterised queries on 8 connections: all ok; 40 transactions of 5 queries: all ok",
       "as_expected": true,
-      "ms": 45
+      "ms": 55
     },
     {
       "group": "pgbouncer",
       "check": "transaction mode, prepare: true (the default)",
       "expected": "fails inside transactions",
-      "outcome": "error: 400 parameterised queries on 8 connections: all ok; 19 of 40 transactions failed (first: 42P05: prepared statement \"bgtqmxyg2\" already exists)",
+      "outcome": "error: 400 parameterised queries on 8 connections: all ok; 20 of 40 transactions failed (first: 42P05: prepared statement \"1gcgqwmr2\" already exists)",
       "as_expected": true,
-      "ms": 33
+      "ms": 30
     },
     {
       "group": "transaction status",
@@ -264,7 +256,7 @@
       "expected": "I, T, E, E, I",
       "outcome": "I, T, E, E, I",
       "as_expected": true,
-      "ms": 7
+      "ms": 6
     },
     {
       "group": "lost connection",
@@ -272,7 +264,7 @@
       "expected": "fails with a connection error",
       "outcome": "CONNECTION_CLOSED: write CONNECTION_CLOSED pg-ssl:5432 (cause 57P01)",
       "as_expected": true,
-      "ms": 213
+      "ms": 211
     },
     {
       "group": "lost connection",
@@ -286,13 +278,13 @@
       "group": "lost connection",
       "check": "the pool reconnects after a killed backend",
       "expected": "connects",
-      "outcome": "killed pid 270; first query after the kill: ok, pid 271; second: ok, pid 271",
+      "outcome": "killed pid 160; first query after the kill: ok, pid 161; second: ok, pid 161",
       "as_expected": true,
-      "ms": 217
+      "ms": 216
     },
     {
       "group": "lost connection",
-      "check": "silent network",
+      "check": "server frozen",
       "expected": "fails",
       "outcome": "run on the host only (needs docker)",
       "as_expected": null,
@@ -302,9 +294,9 @@
       "group": "streaming and cancel",
       "check": "1 000 000 rows through .cursor(10 000)",
       "expected": "all rows, bounded memory",
-      "outcome": "1000000 rows in 100 batches, peak RSS 96 MB",
+      "outcome": "1000000 rows in 100 batches, peak RSS 99 MB",
       "as_expected": true,
-      "ms": 768
+      "ms": 780
     },
     {
       "group": "streaming and cancel",

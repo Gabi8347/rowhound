@@ -15,7 +15,7 @@ import postgres from "postgres";
 const IN_COMPOSE = process.env.SPIKE_IN_COMPOSE === "1";
 const SSL = IN_COMPOSE ? { host: "pg-ssl", port: 5432 } : { host: "localhost", port: 55432 };
 const NOSSL = IN_COMPOSE ? { host: "pg-nossl", port: 5432 } : { host: "localhost", port: 55433 };
-const BOUNCER = IN_COMPOSE ? { host: "pgbouncer", port: 5432 } : { host: "localhost", port: 56432 };
+const BOUNCER = IN_COMPOSE ? { host: "pgbouncer", port: 5432 } : { host: "localhost", port: 54432 };
 /** An address the server certificate does not name (it names localhost and pg-ssl). */
 const SSL_BY_IP = IN_COMPOSE ? null : { host: "127.0.0.1", port: 55432 };
 const SOCKET_PATH = "/sockets/.s.PGSQL.5432";
@@ -107,8 +107,6 @@ async function sslModes() {
   await record(g, "allow, TLS server", "connects", () => connectAndShow({ ...SSL, ...SCRAM, ssl: "allow" }));
   await record(g, "prefer, TLS server", "encrypted", () => connectAndShow({ ...SSL, ...SCRAM, ssl: "prefer" }), tlsEncrypted);
   await record(g, "require, TLS server", "encrypted", () => connectAndShow({ ...SSL, ...SCRAM, ssl: "require" }), tlsEncrypted);
-  await record(g, "require, TLS server, certificate from an unknown CA", "encrypted (no certificate check)", () =>
-    connectAndShow({ ...SSL, ...SCRAM, ssl: "require" }), tlsEncrypted);
   await record(g, "verify-ca, right CA", "encrypted", () => connectAndShow({ ...SSL, ...SCRAM, ssl: verifyCa(CA) }), tlsEncrypted);
   if (SSL_BY_IP) {
     await record(g, "verify-ca, right CA, host name not in the certificate", "encrypted", () =>
@@ -331,12 +329,13 @@ async function lostConnections() {
     await admin.end({ timeout: 1 });
   }
 
-  // A network that goes silent: the server is frozen (docker pause), so nothing answers and nothing is refused.
+  // A frozen server (docker pause): its processes stop, so no query gets an answer. Its kernel still answers TCP, so this
+  // is not a silent network (network-drop.ts covers that, on Linux).
   if (IN_COMPOSE) {
-    results.push({ group: g, check: "silent network", expected: "fails", outcome: "run on the host only (needs docker)", as_expected: null, ms: 0 });
+    results.push({ group: g, check: "server frozen", expected: "fails", outcome: "run on the host only (needs docker)", as_expected: null, ms: 0 });
     return;
   }
-  await record(g, "network goes silent during a query (server paused), query_timeout 3 s, cancel_timeout 2 s", "fails with a timeout", async () => {
+  await record(g, "server frozen during a query (docker pause), query_timeout 3 s, cancel_timeout 2 s", "fails with a timeout", async () => {
     const sql = postgres({ ...SSL, ...SCRAM, ssl: verifyFull(CA), max: 1, query_timeout: 3, cancel_timeout: 2, onnotice: () => {} });
     try {
       await sql`select 1`;
@@ -348,7 +347,7 @@ async function lostConnections() {
       await sql.end({ timeout: 1 });
     }
   }, (_o, ok) => !ok);
-  await record(g, "network goes silent, no query_timeout, keep_alive 5 s", "see outcome (stops after 20 s)", async () => {
+  await record(g, "server frozen, no query_timeout, keep_alive 5 s", "see outcome (stops after 20 s)", async () => {
     const sql = postgres({ ...SSL, ...SCRAM, ssl: verifyFull(CA), max: 1, keep_alive: 5, onnotice: () => {} });
     try {
       await sql`select 1`;
@@ -363,6 +362,36 @@ async function lostConnections() {
       await sql.end({ timeout: 1 });
     }
   }, () => true);
+
+  // The same through a cursor, the way the driver (#37) reads every result. The first batch arrives before the pause;
+  // the check keeps reading until a read fails or 20 s pass.
+  const frozenCursor = async (options: object) => {
+    const sql = postgres({ ...SSL, ...SCRAM, ssl: verifyFull(CA), max: 1, onnotice: () => {}, ...options });
+    const conn = await sql.reserve();
+    try {
+      const batches = conn.unsafe("select i from generate_series(1, 1000000) as i").cursor(1000)[Symbol.asyncIterator]();
+      await batches.next();
+      docker("pause", "pg-ssl");
+      let arrived = 0;
+      const read = (async () => {
+        try {
+          while (!(await batches.next()).done) arrived++;
+          return "cursor finished";
+        } catch (e) {
+          return `${errorText(e)}; ${arrived} more batches before it`;
+        }
+      })();
+      return await Promise.race([read, Bun.sleep(20_000).then(() => `still waiting after 20 s; ${arrived} more batches before it`)]);
+    } finally {
+      docker("unpause", "pg-ssl");
+      conn.release();
+      await sql.end({ timeout: 1 });
+    }
+  };
+  await record(g, "server frozen during a cursor, query_timeout 3 s, cancel_timeout 2 s", "see outcome (stops after 20 s)", () =>
+    frozenCursor({ query_timeout: 3, cancel_timeout: 2 }), () => true);
+  await record(g, "server frozen during a cursor, no query_timeout, keep_alive 5 s", "see outcome (stops after 20 s)", () =>
+    frozenCursor({ keep_alive: 5 }), () => true);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
